@@ -358,5 +358,5 @@ file_name=f"historial_entregas_sbar_{datetime.now().strftime('%Y%m%d')}.csv",
 mime="text/csv",
 use_container_width=True
 )
-else:
+        else:
 st.info("No se encontraron entregas de turno con los filtros seleccionados.")
