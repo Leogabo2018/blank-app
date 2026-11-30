@@ -2,6 +2,7 @@ import streamlit as st
 import pandas as pd
 from datetime import datetime
 import time
+import os
 import database as db
 
 st.set_page_config(
@@ -61,9 +62,12 @@ def obtener_estilo_aislamiento(tipo):
     }
     return estilos.get(tipo, ("#f1f3f5", "#495057", "#adb5bd", "🛡️"))
 
-col_l1, col_l2 = st.columns(2)
-with col_l1: st.markdown("<h4 style='text-align: center; color: #003366;'>🏥 Clínica del Country</h4>", unsafe_allow_html=True)
-with col_l2: st.markdown("<h4 style='text-align: center; color: #003366;'>🏥 Clínica La Colina</h4>", unsafe_allow_html=True)
+if os.path.exists("logo_clinicas.png"):
+    st.image("logo_clinicas.png", use_container_width=True)
+else:
+    col_l1, col_l2 = st.columns(2)
+    with col_l1: st.markdown("<h4 style='text-align: center; color: #003366;'>🏥 Clínica del Country</h4>", unsafe_allow_html=True)
+    with col_l2: st.markdown("<h4 style='text-align: center; color: #003366;'>🏥 Clínica La Colina</h4>", unsafe_allow_html=True)
 st.markdown("<hr style='margin:10px 0px; border: 1px solid #e6e6e6;'/>", unsafe_allow_html=True)
 
 if not st.session_state.autenticado:
@@ -209,24 +213,19 @@ else:
                 key="aislamiento_select"
             )
             
-        st.markdown("##### 💉 Conteo Físico y Ubicación de Accesos Vasculares")
-        c1, c2 = st.columns(2)
-        with c1:
-            c_peri = st.number_input("Acceso Periférico (Cantidad)", min_value=0, value=paciente['cant_periferico'])
-            c_picc = st.number_input("Catéter Periférico PICC", min_value=0, value=paciente['cant_picc'])
-            c_media = st.number_input("Catéter Línea Media", min_value=0, value=paciente['cant_linea_media'])
-        with c2:
-            c_cvc = st.number_input("Catéter Venoso Central (CVC)", min_value=0, value=paciente['cant_cvc'])
-            c_art = st.number_input("Catéter Línea Arterial", min_value=0, value=paciente['cant_linea_arterial'])
-            c_alto = st.number_input("Catéter Alto Flujo", min_value=0, value=paciente['cant_alto_flujo'])
-
-        ubicacion_accesos = st.text_area(
-            "📍 Ubicación Anatómica, Calibre y Estado (Permeabilidad / Curación):",
-            placeholder="Ej: CVC Yugular Der. 3 lúmenes permeable, curación limpia | AVP #20 MSI sin flebitis",
-            height=70
-        )
-        
-        medico_input = st.text_input("👨‍⚕️ Médico Tratante Asignado", value=paciente['medico_tratante'])
+            st.markdown("##### 🩹 Conteo Físico y Ubicación de Accesos Vasculares")
+            c1, c2 = st.columns(2)
+            with c1:
+                c_peri = st.number_input("Acceso Periférico (Cantidad)", min_value=0, value=paciente['cant_periferico'])
+                c_picc = st.number_input("Catéter Periférico PICC", min_value=0, value=paciente['cant_picc'])
+                c_media = st.number_input("Catéter Línea Media", min_value=0, value=paciente['cant_linea_media'])
+            with c2:
+                c_cvc = st.number_input("Catéter Venoso Central (CVC)", min_value=0, value=paciente['cant_cvc'])
+                c_art = st.number_input("Catéter Línea Arterial", min_value=0, value=paciente['cant_linea_arterial'])
+                c_alto = st.number_input("Catéter Alto Flujo", min_value=0, value=paciente['cant_alto_flujo'])
+                
+            ubicacion_accesos = st.text_area("📍 Ubicación Anatómica, Calibre y Estado (Permeabilidad / Curación):", placeholder="Ej: CVC Yugular Der. 3 lúmenes permeable, curación limpia | AVP #20 MSI sin flebitis")
+            medico_input = st.text_input("👨‍⚕️ Médico Tratante Asignado", value=paciente['medico_tratante'])
 
         with tab_liq:
             st.markdown("#### 💧 Goteo de Líquidos e Infusiones UCI")
@@ -300,7 +299,7 @@ else:
             alerta_input = st.text_input("🚨 Escala de Alerta Temprana (Observaciones NEWS2):", placeholder="Puntaje u observaciones de seguimiento...")
             recibe_input = st.text_input("👤 Identificación del Auxiliar o Jefe que Recibe:")
             
-        if st.button("💾 FINALIZAR Y GUARDAR ENTREGA DE TURNO", use_container_width=True):
+            if st.button("💾 FINALIZAR Y GUARDAR ENTREGA DE TURNO", use_container_width=True):
                 resumen_infusiones = " | ".join([f"{k}: {v}" for k, v in infusiones_registradas.items()]) if infusiones_registradas else "Sin infusiones activas"
                 resumen_signos = f"TA: {ta_s}/{ta_d} | FC: {fc} | FR: {fr} | T°: {temp} | SO2: {so2}%"
                 
@@ -321,7 +320,6 @@ else:
                 
                 st.session_state.historial_entregas.insert(0, nuevo_registro)
                 st.success("¡Entrega de turno guardada con éxito! Ya puedes consultarla en la pestaña '📂 HISTORIAL'.")
-
     else:
         with tab_s:
             st.warning("⚠️ Digita una cédula válida arriba (ej: 10234567) para cargar los datos del paciente.")
@@ -335,7 +333,7 @@ else:
         with col_f1:
             filtro_cedula = st.text_input("Filtrar por Cédula:", placeholder="Ej: 10234567").strip()
         with col_f2:
-            filtro_fecha = st.text_input("Filtrar por Fecha (AAAA-MM-DD):", placeholder="Ej: 2026-11-17").strip()
+            filtro_fecha = st.text_input("Filtrar por Fecha (AAAA-MM-DD):", placeholder="Ej: 2026-11-30").strip()
         with col_f3:
             opciones_turno = ["Todos", "Mañana (07:00 - 13:00)", "Tarde (13:00 - 19:00)", "Noche (19:00 - 07:00)"]
             filtro_turno = st.selectbox("Filtrar por Turno:", opciones_turno)
@@ -354,9 +352,11 @@ else:
             
             csv_data = df_historial.to_csv(index=False).encode('utf-8-sig')
             st.download_button(
-                label="📥 Descargar Reporte de Turnos (Excel / CSV)",
-                data=csv_data,
-                file_name=f"historial_entregas_sbar_{datetime.now().strftime('%Y%m%d')}.csv",
-                mime="text/csv",
-                use_container_width=True
-            )
+label="📥 Descargar Reporte de Turnos (Excel / CSV)",
+data=csv_data,
+file_name=f"historial_entregas_sbar_{datetime.now().strftime('%Y%m%d')}.csv",
+mime="text/csv",
+use_container_width=True
+)
+else:
+st.info("No se encontraron entregas de turno con los filtros seleccionados.")
