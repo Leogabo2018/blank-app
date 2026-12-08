@@ -113,7 +113,6 @@ if not st.session_state.autenticado:
             if st.button("🔙 Volver al Inicio de Sesión", use_container_width=True):
                 st.session_state.mostrar_registro = False
                 st.rerun()
-
 else:
     st.markdown(f"📊 **Sesión:** {st.session_state.usuario_id} | ⏱️ **Turno:** {st.session_state.turno}")
     if st.button("❌ Cerrar Sesión (Salir)"):
