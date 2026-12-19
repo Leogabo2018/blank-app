@@ -174,13 +174,12 @@ else:
                         <span style="font-size: 13px;">No reportadas en ingreso</span>
                     </div>
                 """, unsafe_allow_html=True)
-        else:
-                st.markdown(f"""
-                    <div style="background-color: {bg_aisla}; color: {txt_aisla}; padding: 10px; border-radius: 8px; border-left: 6px solid {borde_aisla}; margin-bottom: 12px;">
-                        <span style="font-size: 14px; font-weight: bold;">{icono_aisla} SIN AISLAMIENTO</span><br>
-                        <span style="font-size: 13px;">Precauciones estándar</span>
-                    </div>
-                """, unsafe_allow_html=True)
+        with col_ban2:
+            bg_aisla, txt_aisla, borde_aisla, icono_aisla = obtener_estilo_aislamiento(aislamiento_actual)
+            if aislamiento_actual and aislamiento_actual != "Ninguno":
+                st.markdown(f'<div style="background-color: {bg_aisla}; color: {txt_aisla}; padding: 10px; border-radius: 8px; border-left: 6px solid {borde_aisla}; margin-bottom: 12px;"><span style="font-size: 14px; font-weight: bold;">{icono_aisla} AISLAMIENTO {aislamiento_actual.upper()}</span><br><span style="font-size: 13px;">Aplicar protocolo de bioseguridad</span></div>', unsafe_allow_html=True)
+            else:
+                st.markdown(f'<div style="background-color: {bg_aisla}; color: {txt_aisla}; padding: 10px; border-radius: 8px; border-left: 6px solid {borde_aisla}; margin-bottom: 12px;"><span style="font-size: 14px; font-weight: bold;">{icono_aisla} SIN AISLAMIENTO</span><br><span style="font-size: 13px;">Precauciones estándar</span></div>', unsafe_allow_html=True)
 
           nombres_tabs = [
         "📋 S - SITUACIÓN",
