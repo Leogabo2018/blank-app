@@ -189,7 +189,7 @@ else:
     tabs = st.tabs(nombres_tabs)
     tab_s, tab_b, tab_liq, tab_a, tab_r, tab_hist = tabs[:6]
 
-            else:
+        else:
                 st.markdown(f"""
                     <div style="background-color: {bg_aisla}; color: {txt_aisla}; padding: 10px; border-radius: 8px; border-left: 6px solid {borde_aisla}; margin-bottom: 12px;">
                         <span style="font-size: 14px; font-weight: bold;">{icono_aisla} SIN AISLAMIENTO</span><br>
