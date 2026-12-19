@@ -13,6 +13,8 @@ st.set_page_config(
 
 if "autenticado" not in st.session_state: st.session_state.autenticado = False
 if "usuario_id" not in st.session_state: st.session_state.usuario_id = ""
+if "usuario_nombre" not in st.session_state: st.session_state.usuario_nombre = ""
+if "usuario_rol" not in st.session_state: st.session_state.usuario_rol = ""
 if "turno" not in st.session_state: st.session_state.turno = ""
 if "mostrar_registro" not in st.session_state: st.session_state.mostrar_registro = False
 
@@ -83,40 +85,56 @@ if not st.session_state.autenticado:
             p_input = st.text_input("Contraseña", type="password", placeholder="******")
             t_sel = st.selectbox("Turno a Laborar", ["Mañana (07:00 - 13:00)", "Tarde (13:00 - 19:00)", "Noche (19:00 - 07:00)"])
             
-            if st.button("INGRESAR A LA APLICACIÓN ➡️", use_container_width=True):
+                    if st.button("INGRESAR A LA APLICACIÓN ➡️", use_container_width=True):
                 if u_input.strip() and p_input.strip():
-                    st.session_state.autenticado = True
-                    st.session_state.usuario_id = u_input
-                    st.session_state.turno = t_sel
-                    st.rerun()
+                    datos_usuario = db.validar_login(u_input.strip(), p_input.strip())
+                    if datos_usuario:
+                        st.session_state.autenticado = True
+                        st.session_state.usuario_id = datos_usuario["identificacion"]
+                        st.session_state.usuario_nombre = datos_usuario["nombre"]
+                        st.session_state.usuario_rol = datos_usuario["rol"]
+                        st.session_state.turno = t_sel
+                        st.rerun()
+                    else:
+                        st.error("❌ Identificación o contraseña incorrectos.")
                 else:
                     st.error("⚠️ Ingresa usuario y contraseña.")
-            
+
             if st.button("¿No tienes usuario? Regístrate aquí 👤", use_container_width=True):
                 st.session_state.mostrar_registro = True
                 st.rerun()
         else:
             st.markdown("<h4 style='text-align: center; color: #003366;'>📝 Registro de Nuevo Personal</h4>", unsafe_allow_html=True)
+            nuevo_nombre = st.text_input("Nombre Completo y Título", placeholder="Ej: Enf. Ana María Pérez")
             nuevo_id = st.text_input("Número de Identificación (Será tu usuario)", placeholder="Digita tu cédula")
-            nueva_pass = st.text_input("Crea tu Contraseña (Mínimo 6 caracteres)", type="password", placeholder="******")
-            
+            nuevo_rol = st.selectbox("Perfil en el Servicio", ["ASISTENCIAL", "COORDINADOR"])
+            nueva_pass = st.text_input("Crea tu contraseña (Mínimo 6 caracteres)", type="password", placeholder="******")
+
             if st.button("Confirmar y Guardar 💾", use_container_width=True):
-                if len(nueva_pass) >= 6 and nuevo_id.strip():
-                    db.registrar_usuario(nuevo_id.strip(), nueva_pass.strip())
-                    st.success("¡Usuario registrado con éxito!")
-                    time.sleep(1)
-                    st.session_state.mostrar_registro = False
-                    st.rerun()
+                if len(nueva_pass) >= 6 and nuevo_id.strip() and nuevo_nombre.strip():
+                    cargo_txt = "Coordinador(a) UCI" if nuevo_rol == "COORDINADOR" else "Enfermería UCI"
+                    creado = db.registrar_usuario(nuevo_id.strip(), nueva_pass.strip(), nuevo_nombre.strip(), cargo_txt, nuevo_rol)
+                    if creado:
+                        st.success("¡Usuario registrado con éxito! Ya puedes iniciar sesión.")
+                        time.sleep(1)
+                        st.session_state.mostrar_registro = False
+                        st.rerun()
+                    else:
+                        st.error("⚠️ Ese número de identificación ya está registrado.")
                 else:
-                    st.error("⚠️ La contraseña debe tener mínimo 6 caracteres.")
-                    
-            if st.button("🔙 Volver al Inicio de Sesión", use_container_width=True):
+                    st.error("⚠️ Completa todos los campos y asegúrate de que la contraseña tenga mínimo 6 caracteres.")
+
+            if st.button("⬅️ Volver al Inicio de Sesión", use_container_width=True):
                 st.session_state.mostrar_registro = False
                 st.rerun()
 else:
-    st.markdown(f"📊 **Sesión:** {st.session_state.usuario_id} | ⏱️ **Turno:** {st.session_state.turno}")
+    etiqueta_rol = "🛡️ COORDINACIÓN UCI" if st.session_state.usuario_rol == "COORDINADOR" else "🩺 ASISTENCIAL UCI"
+    st.markdown(f"👤 **Sesión:** {st.session_state.usuario_nombre} (`{st.session_state.usuario_id}`) | **{etiqueta_rol}** | 🕒 **Turno:** {st.session_state.turno}")
     if st.button("❌ Cerrar Sesión (Salir)"):
         st.session_state.autenticado = False
+        st.session_state.usuario_id = ""
+        st.session_state.usuario_nombre = ""
+        st.session_state.usuario_rol = ""
         st.rerun()
         
     st.markdown("### 🔍 Búsqueda del Paciente")
@@ -155,15 +173,20 @@ else:
                     </div>
                 """, unsafe_allow_html=True)
 
-        with col_ban2:
-            bg_aisla, txt_aisla, borde_aisla, icono_aisla = obtener_estilo_aislamiento(aislamiento_actual)
-            if aislamiento_actual and aislamiento_actual != "Ninguno":
-                st.markdown(f"""
-                    <div style="background-color: {bg_aisla}; color: {txt_aisla}; padding: 10px; border-radius: 8px; border-left: 6px solid {borde_aisla}; margin-bottom: 12px;">
-                        <span style="font-size: 14px; font-weight: bold;">{icono_aisla} AISLAMIENTO {aislamiento_actual.upper()}</span><br>
-                        <span style="font-size: 13px;">Aplicar protocolo de bioseguridad</span>
-                    </div>
-                """, unsafe_allow_html=True)
+            nombres_tabs = [
+        "📋 S - SITUACIÓN",
+        "🧬 B - ANTECEDENTES",
+        "💧 LÍQUIDOS UCI",
+        "🩺 A - EVALUACIÓN",
+        "📌 R - RECOMENDACIONES",
+        "🗂️ HISTORIAL"
+    ]
+    if st.session_state.usuario_rol == "COORDINADOR":
+        nombres_tabs.append("🛡️ COORDINACIÓN UCI")
+
+    tabs = st.tabs(nombres_tabs)
+    tab_s, tab_b, tab_liq, tab_a, tab_r, tab_hist = tabs[:6]
+
             else:
                 st.markdown(f"""
                     <div style="background-color: {bg_aisla}; color: {txt_aisla}; padding: 10px; border-radius: 8px; border-left: 6px solid {borde_aisla}; margin-bottom: 12px;">
@@ -298,65 +321,151 @@ else:
             alerta_input = st.text_input("🚨 Escala de Alerta Temprana (Observaciones NEWS2):", placeholder="Puntaje u observaciones de seguimiento...")
             recibe_input = st.text_input("👤 Identificación del Auxiliar o Jefe que Recibe:")
             
-            if st.button("💾 FINALIZAR Y GUARDAR ENTREGA DE TURNO", use_container_width=True):
-                resumen_infusiones = " | ".join([f"{k}: {v}" for k, v in infusiones_registradas.items()]) if infusiones_registradas else "Sin infusiones activas"
-                resumen_signos = f"TA: {ta_s}/{ta_d} | FC: {fc} | FR: {fr} | T°: {temp} | SO2: {so2}%"
-                
-                nuevo_registro = {
-                    "Fecha": datetime.now().strftime("%Y-%m-%d"),
-                    "Hora": datetime.now().strftime("%H:%M"),
-                    "Turno": st.session_state.turno,
-                    "Cédula": criterio,
-                    "Paciente": paciente['nombre_paciente'],
-                    "Cama": paciente['cama'],
-                    "Aislamiento": aislamiento_sel,
-                    "Signos": resumen_signos,
-                    "Infusiones Activas": resumen_infusiones,
-                    "Recomendaciones": recomendaciones_turno if recomendaciones_turno.strip() else "Sin novedades registradas",
-                    "Entrega": st.session_state.usuario_id,
-                    "Recibe": recibe_input if recibe_input.strip() else "Pendiente firma"
-                }
-                
-                st.session_state.historial_entregas.insert(0, nuevo_registro)
-                st.success("¡Entrega de turno guardada con éxito! Ya puedes consultarla en la pestaña '📂 HISTORIAL'.")
+                    if st.button("💾 FINALIZAR Y GUARDAR ENTREGA DE TURNO", use_container_width=True):
+            resumen_infusiones = " | ".join([f"{k}: {v}" for k, v in infusiones_registradas.items()]) if infusiones_registradas else "Sin infusiones activas"
+            resumen_signos = f"TA: {ta_s}/{ta_d} | FC: {fc} | FR: {fr} | T°: {temp} | SO2: {so2}%"
+
+            if "Crítica" in est_fc or "Crítica" in est_so2:
+                estado_alerta_general = "🔴 Crítica"
+            elif "Moderada" in est_fc or "Moderada" in est_so2:
+                estado_alerta_general = "🟡 Moderada"
+            else:
+                estado_alerta_general = "🟢 Normal"
+
+            lista_disp = []
+            if c_cvc > 0: lista_disp.append(f"CVC({c_cvc})")
+            if c_art > 0: lista_disp.append(f"L.Art({c_art})")
+            if c_picc > 0: lista_disp.append(f"PICC({c_picc})")
+            if c_peri > 0: lista_disp.append(f"Perif({c_peri})")
+            resumen_disp = ", ".join(lista_disp) if lista_disp else "Sin accesos invasivos"
+
+            nuevo_registro = {
+                "Fecha": datetime.now().strftime("%Y-%m-%d"),
+                "Hora": datetime.now().strftime("%H:%M"),
+                "Turno": st.session_state.turno,
+                "Cédula": paciente['identificacion'],
+                "Paciente": paciente['nombre_paciente'],
+                "Cama": paciente['cama'],
+                "Aislamiento": aislamiento_sel,
+                "Alerta_NEWS": estado_alerta_general,
+                "Signos": resumen_signos,
+                "Infusiones Activas": resumen_infusiones,
+                "Dispositivos": resumen_disp,
+                "Escalas": f"Braden: {braden_sel} | Morse: {morse_sel}",
+                "Recomendaciones": recomendaciones_turno if recomendaciones_turno.strip() else "Sin novedades registradas",
+                "Entrega_ID": st.session_state.usuario_id,
+                "Entrega": st.session_state.usuario_nombre,
+                "Recibe": recibe_input if recibe_input.strip() else "Pendiente firma"
+            }
+
+            db.guardar_entrega_sbar(nuevo_registro)
+            st.success("¡Entrega de turno guardada con éxito! Ya puedes consultarla en la pestaña '🗂️ HISTORIAL'.")
     else:
         with tab_s:
-            st.warning("⚠️ Digita una cédula válida arriba (ej: 10234567) para cargar los datos del paciente.")
+            st.warning("⚠️ Digita una cédula válida arriba (ej: 10234567, 79456123 o UCI-101) para cargar los datos del paciente.")
 
     with tab_hist:
-        st.markdown("#### 📂 Historial y Consulta de Entregas de Turno")
-        
-        df_historial = pd.DataFrame(st.session_state.historial_entregas)
-        
-        col_f1, col_f2, col_f3 = st.columns(3)
-        with col_f1:
-            filtro_cedula = st.text_input("Filtrar por Cédula:", placeholder="Ej: 10234567").strip()
-        with col_f2:
-            filtro_fecha = st.text_input("Filtrar por Fecha (AAAA-MM-DD):", placeholder="Ej: 2026-11-30").strip()
-        with col_f3:
-            opciones_turno = ["Todos", "Mañana (07:00 - 13:00)", "Tarde (13:00 - 19:00)", "Noche (19:00 - 07:00)"]
-            filtro_turno = st.selectbox("Filtrar por Turno:", opciones_turno)
-            
-        if filtro_cedula:
-            df_historial = df_historial[df_historial["Cédula"].str.contains(filtro_cedula, case=False, na=False)]
-        if filtro_fecha:
-            df_historial = df_historial[df_historial["Fecha"].str.contains(filtro_fecha, case=False, na=False)]
-        if filtro_turno != "Todos":
-            df_historial = df_historial[df_historial["Turno"] == filtro_turno]
-            
-        st.markdown(f"**Registros encontrados:** {len(df_historial)}")
-        
-        if not df_historial.empty:
-            st.dataframe(df_historial, use_container_width=True, hide_index=True)
-            
-            csv_data = df_historial.to_csv(index=False).encode('utf-8-sig')
-            st.download_button(
-label="📥 Descargar Reporte de Turnos (Excel / CSV)",
-data=csv_data,
-file_name=f"historial_entregas_sbar_{datetime.now().strftime('%Y%m%d')}.csv",
-mime="text/csv",
-use_container_width=True
-)
-        else:
-            st.info("No se encontraron entregas de turno con los filtros seleccionados.")
+        st.markdown("#### 🗂️ Historial y Consulta de Entregas de Turno")
+        registros_db = db.obtener_historial_entregas()
 
+        if registros_db:
+            df_historial = pd.DataFrame(registros_db)
+            df_vista = df_historial[[
+                "fecha", "hora", "turno", "cama", "cedula", "paciente",
+                "aislamiento", "alerta_news", "signos", "infusiones",
+                "recomendaciones", "entrega", "recibe"
+            ]].rename(columns={
+                "fecha": "Fecha", "hora": "Hora", "turno": "Turno", "cama": "Cama",
+                "cedula": "Cédula", "paciente": "Paciente", "aislamiento": "Aislamiento",
+                "alerta_news": "Estado NEWS2", "signos": "Signos", "infusiones": "Infusiones Activas",
+                "recomendaciones": "Recomendaciones", "entrega": "Entrega", "recibe": "Recibe"
+            })
+
+            col_f1, col_f2, col_f3 = st.columns(3)
+            with col_f1:
+                filtro_cedula = st.text_input("Filtrar por Cédula o Cama:", placeholder="Ej: 10234567 o UCI-101").strip()
+            with col_f2:
+                filtro_fecha = st.text_input("Filtrar por Fecha (AAAA-MM-DD):", placeholder="Ej: 2026-12-19").strip()
+            with col_f3:
+                opciones_turno = ["Todos", "Mañana (07:00 - 13:00)", "Tarde (13:00 - 19:00)", "Noche (19:00 - 07:00)"]
+                filtro_turno = st.selectbox("Filtrar por Turno:", opciones_turno)
+
+            if filtro_cedula:
+                df_vista = df_vista[
+                    df_vista["Cédula"].str.contains(filtro_cedula, case=False, na=False) |
+                    df_vista["Cama"].str.contains(filtro_cedula, case=False, na=False)
+                ]
+            if filtro_fecha:
+                df_vista = df_vista[df_vista["Fecha"].str.contains(filtro_fecha, case=False, na=False)]
+            if filtro_turno != "Todos":
+                df_vista = df_vista[df_vista["Turno"] == filtro_turno]
+
+            st.markdown(f"**Registros encontrados:** {len(df_vista)}")
+
+            if not df_vista.empty:
+                st.dataframe(df_vista, use_container_width=True, hide_index=True)
+                csv_data = df_vista.to_csv(index=False).encode('utf-8-sig')
+                st.download_button(
+                    label="📥 Descargar Reporte de Turnos (Excel / CSV)",
+                    data=csv_data,
+                    file_name=f"historial_entregas_sbar_{datetime.now().strftime('%Y%m%d')}.csv",
+                    mime="text/csv",
+                    use_container_width=True
+                )
+            else:
+                st.info("No se encontraron entregas de turno con los filtros seleccionados.")
+        else:
+            st.info("Aún no hay entregas de turno registradas en la base de datos.")
+
+    if st.session_state.usuario_rol == "COORDINADOR":
+        with tabs[6]:
+            st.markdown("### 🛡️ Panel Gerencial y Auditoría de Coordinación UCI")
+            st.caption("Vista exclusiva para Jefatura de Enfermería: seguimiento clínico en tiempo real y trazabilidad de relevos.")
+
+            registros_coord = db.obtener_historial_entregas()
+
+            if registros_coord:
+                df_c = pd.DataFrame(registros_coord)
+
+                k1, k2, k3, k4 = st.columns(4)
+                with k1:
+                    st.metric("Total Entregas", len(df_c))
+                with k2:
+                    criticos = len(df_c[df_c["alerta_news"].str.contains("Crítica", na=False)])
+                    st.metric("Alertas Críticas NEWS2", criticos)
+                with k3:
+                    aislados = len(df_c[df_c["aislamiento"] != "Ninguno"])
+                    st.metric("Con Aislamiento", aislados)
+                with k4:
+                    sin_firma = len(df_c[df_c["recibe"] == "Pendiente firma"])
+                    st.metric("Pendientes Firma", sin_firma)
+
+                st.markdown("#### 👩‍⚕️ Auditoría de Cumplimiento del Personal")
+                filtro_prof = st.text_input("Buscar por profesional que entrega:", placeholder="Ej: Leonardo").strip()
+
+                df_auditoria = df_c[[
+                    "fecha", "hora", "turno", "cama", "paciente", "alerta_news",
+                    "aislamiento", "dispositivos", "escalas_riesgo", "entrega", "recibe"
+                ]].rename(columns={
+                    "fecha": "Fecha", "hora": "Hora Exacta", "turno": "Turno",
+                    "cama": "Cama", "paciente": "Paciente", "alerta_news": "Alerta NEWS2",
+                    "aislamiento": "Aislamiento", "dispositivos": "Dispositivos",
+                    "escalas_riesgo": "Riesgo Piel/Caídas", "entrega": "Entregó Turno", "recibe": "Recibió Turno"
+                })
+
+                if filtro_prof:
+                    df_auditoria = df_auditoria[df_auditoria["Entregó Turno"].str.contains(filtro_prof, case=False, na=False)]
+
+                st.dataframe(df_auditoria, use_container_width=True, hide_index=True)
+
+                csv_coord = df_auditoria.to_csv(index=False).encode('utf-8-sig')
+                st.download_button(
+                    label="📊 Exportar Auditoría de Coordinación (Excel / CSV)",
+                    data=csv_coord,
+                    file_name=f"auditoria_coordinacion_uci_{datetime.now().strftime('%Y%m%d')}.csv",
+                    mime="text/csv",
+                    use_container_width=True
+                )
+            else:
+                st.info("Realiza una entrega de prueba con el perfil Asistencial para visualizar las métricas aquí.")
+                
