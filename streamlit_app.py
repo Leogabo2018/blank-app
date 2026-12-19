@@ -312,45 +312,45 @@ if paciente:
             alerta_input = st.text_input("🚨 Escala de Alerta Temprana (Observaciones NEWS2):", placeholder="Puntaje u observaciones de seguimiento...")
             recibe_input = st.text_input("👤 Identificación del Auxiliar o Jefe que Recibe:")
             
-            if st.button("💾 FINALIZAR Y GUARDAR ENTREGA DE TURNO", use_container_width=True):
-            resumen_infusiones = " | ".join([f"{k}: {v}" for k, v in infusiones_registradas.items()]) if infusiones_registradas else "Sin infusiones activas"
-            resumen_signos = f"TA: {ta_s}/{ta_d} | FC: {fc} | FR: {fr} | T°: {temp} | SO2: {so2}%"
-
-            if "Crítica" in est_fc or "Crítica" in est_so2:
-                estado_alerta_general = "🔴 Crítica"
-            elif "Moderada" in est_fc or "Moderada" in est_so2:
-                estado_alerta_general = "🟡 Moderada"
-            else:
-                estado_alerta_general = "🟢 Normal"
-
-            lista_disp = []
-            if c_cvc > 0: lista_disp.append(f"CVC({c_cvc})")
-            if c_art > 0: lista_disp.append(f"L.Art({c_art})")
-            if c_picc > 0: lista_disp.append(f"PICC({c_picc})")
-            if c_peri > 0: lista_disp.append(f"Perif({c_peri})")
-            resumen_disp = ", ".join(lista_disp) if lista_disp else "Sin accesos invasivos"
-
-            nuevo_registro = {
-                "Fecha": datetime.now().strftime("%Y-%m-%d"),
-                "Hora": datetime.now().strftime("%H:%M"),
-                "Turno": st.session_state.turno,
-                "Cédula": paciente['identificacion'],
-                "Paciente": paciente['nombre_paciente'],
-                "Cama": paciente['cama'],
-                "Aislamiento": aislamiento_sel,
-                "Alerta_NEWS": estado_alerta_general,
-                "Signos": resumen_signos,
-                "Infusiones Activas": resumen_infusiones,
-                "Dispositivos": resumen_disp,
-                "Escalas": f"Braden: {braden_sel} | Morse: {morse_sel}",
-                "Recomendaciones": recomendaciones_turno if recomendaciones_turno.strip() else "Sin novedades registradas",
-                "Entrega_ID": st.session_state.usuario_id,
-                "Entrega": st.session_state.usuario_nombre,
-                "Recibe": recibe_input if recibe_input.strip() else "Pendiente firma"
-            }
-
-            db.guardar_entrega_sbar(nuevo_registro)
-            st.success("¡Entrega de turno guardada con éxito! Ya puedes consultarla en la pestaña '🗂️ HISTORIAL'.")
+                if st.button("💾 FINALIZAR Y GUARDAR ENTREGA DE TURNO", use_container_width=True):
+                resumen_infusiones = " | ".join([f"{k}: {v}" for k, v in infusiones_registradas.items()]) if infusiones_registradas else "Sin infusiones activas"
+                resumen_signos = f"TA: {ta_s}/{ta_d} | FC: {fc} | FR: {fr} | T°: {temp} | SO2: {so2}%"
+    
+                if "Crítica" in est_fc or "Crítica" in est_so2:
+                    estado_alerta_general = "🔴 Crítica"
+                elif "Moderada" in est_fc or "Moderada" in est_so2:
+                    estado_alerta_general = "🟡 Moderada"
+                else:
+                    estado_alerta_general = "🟢 Normal"
+    
+                lista_disp = []
+                if c_cvc > 0: lista_disp.append(f"CVC({c_cvc})")
+                if c_art > 0: lista_disp.append(f"L.Art({c_art})")
+                if c_picc > 0: lista_disp.append(f"PICC({c_picc})")
+                if c_peri > 0: lista_disp.append(f"Perif({c_peri})")
+                resumen_disp = ", ".join(lista_disp) if lista_disp else "Sin accesos invasivos"
+    
+                nuevo_registro = {
+                    "Fecha": datetime.now().strftime("%Y-%m-%d"),
+                    "Hora": datetime.now().strftime("%H:%M"),
+                    "Turno": st.session_state.turno,
+                    "Cédula": paciente['identificacion'],
+                    "Paciente": paciente['nombre_paciente'],
+                    "Cama": paciente['cama'],
+                    "Aislamiento": aislamiento_sel,
+                    "Alerta_NEWS": estado_alerta_general,
+                    "Signos": resumen_signos,
+                    "Infusiones Activas": resumen_infusiones,
+                    "Dispositivos": resumen_disp,
+                    "Escalas": f"Braden: {braden_sel} | Morse: {morse_sel}",
+                    "Recomendaciones": recomendaciones_turno if recomendaciones_turno.strip() else "Sin novedades registradas",
+                    "Entrega_ID": st.session_state.usuario_id,
+                    "Entrega": st.session_state.usuario_nombre,
+                    "Recibe": recibe_input if recibe_input.strip() else "Pendiente firma"
+                }
+    
+                db.guardar_entrega_sbar(nuevo_registro)
+                st.success("¡Entrega de turno guardada con éxito! Ya puedes consultarla en la pestaña '🗂️ HISTORIAL'.")
             else:
             with tab_s:
             st.warning("⚠️ Digita una cédula válida arriba (ej: 10234567, 79456123 o UCI-101) para cargar los datos del paciente.")
