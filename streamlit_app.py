@@ -353,7 +353,7 @@ if paciente:
                 st.success("¡Entrega de turno guardada con éxito! Ya puedes consultarla en la pestaña '🗂️ HISTORIAL'.")
             else:
                 with tab_s:
-                st.warning("⚠️ Digita una cédula válida arriba (ej: 10234567, 79456123 o UCI-101) para cargar los datos del paciente.")
+                    st.warning("⚠️ Digita una cédula válida arriba (ej: 10234567, 79456123 o UCI-101) para cargar los datos del paciente.")
 
     with tab_hist:
         st.markdown("#### 🗂️ Historial y Consulta de Entregas de Turno")
