@@ -314,7 +314,7 @@ else:
             alerta_input = st.text_input("🚨 Escala de Alerta Temprana (Observaciones NEWS2):", placeholder="Puntaje u observaciones de seguimiento...")
             recibe_input = st.text_input("👤 Identificación del Auxiliar o Jefe que Recibe:")
             
-                    if st.button("💾 FINALIZAR Y GUARDAR ENTREGA DE TURNO", use_container_width=True):
+            if st.button("💾 FINALIZAR Y GUARDAR ENTREGA DE TURNO", use_container_width=True):
             resumen_infusiones = " | ".join([f"{k}: {v}" for k, v in infusiones_registradas.items()]) if infusiones_registradas else "Sin infusiones activas"
             resumen_signos = f"TA: {ta_s}/{ta_d} | FC: {fc} | FR: {fr} | T°: {temp} | SO2: {so2}%"
 
@@ -353,8 +353,8 @@ else:
 
             db.guardar_entrega_sbar(nuevo_registro)
             st.success("¡Entrega de turno guardada con éxito! Ya puedes consultarla en la pestaña '🗂️ HISTORIAL'.")
-    else:
-        with tab_s:
+            else:
+            with tab_s:
             st.warning("⚠️ Digita una cédula válida arriba (ej: 10234567, 79456123 o UCI-101) para cargar los datos del paciente.")
 
     with tab_hist:
@@ -461,4 +461,4 @@ else:
                 )
             else:
                 st.info("Realiza una entrega de prueba con el perfil Asistencial para visualizar las métricas aquí.")
-                
+            
