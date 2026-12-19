@@ -97,7 +97,7 @@ if not st.session_state.autenticado:
                             st.rerun()
                         else:
                             st.error("❌ Identificación o contraseña incorrectos.")
-                    else:
+                        else:
                         st.error("⚠️ Ingresa usuario y contraseña.")
                     
         if st.button("¿No tienes usuario? Regístrate aquí 👤", use_container_width=True):
