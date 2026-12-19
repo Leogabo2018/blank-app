@@ -124,7 +124,7 @@ if not st.session_state.autenticado:
                     else:
                         st.error("⚠️ Completa todos los campos y asegúrate de que la contraseña tenga mínimo 6 caracteres.")
     
-                if st.button("⬅️ Volver al Inicio de Sesión", use_container_width=True):
+                    if st.button("⬅️ Volver al Inicio de Sesión", use_container_width=True):
                     st.session_state.mostrar_registro = False
                     st.rerun()
 else:
