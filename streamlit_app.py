@@ -103,7 +103,7 @@ if not st.session_state.autenticado:
         if st.button("¿No tienes usuario? Regístrate aquí 👤", use_container_width=True):
                 st.session_state.mostrar_registro = True
                 st.rerun()
-        else:
+            else:
             st.markdown("<h4 style='text-align: center; color: #003366;'>📝 Registro de Nuevo Personal</h4>", unsafe_allow_html=True)
             nuevo_nombre = st.text_input("Nombre Completo y Título", placeholder="Ej: Enf. Ana María Pérez")
             nuevo_id = st.text_input("Número de Identificación (Será tu usuario)", placeholder="Digita tu cédula")
@@ -127,7 +127,7 @@ if not st.session_state.autenticado:
             if st.button("⬅️ Volver al Inicio de Sesión", use_container_width=True):
                 st.session_state.mostrar_registro = False
                 st.rerun()
-else:
+        else:
     etiqueta_rol = "🛡️ COORDINACIÓN UCI" if st.session_state.usuario_rol == "COORDINADOR" else "🩺 ASISTENCIAL UCI"
     st.markdown(f"👤 **Sesión:** {st.session_state.usuario_nombre} (`{st.session_state.usuario_id}`) | **{etiqueta_rol}** | 🕒 **Turno:** {st.session_state.turno}")
     if st.button("❌ Cerrar Sesión (Salir)"):
