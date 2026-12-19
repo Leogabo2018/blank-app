@@ -100,7 +100,7 @@ if not st.session_state.autenticado:
                         else:
                         st.error("⚠️ Ingresa usuario y contraseña.")
                     
-                    if st.button("¿No tienes usuario? Regístrate aquí 👤", use_container_width=True):
+                                if st.button("¿No tienes usuario? Regístrate aquí 👤", use_container_width=True):
                 st.session_state.mostrar_registro = True
                 st.rerun()
 
@@ -128,6 +128,7 @@ if not st.session_state.autenticado:
             if st.button("⬅️ Volver al Inicio de Sesión", use_container_width=True):
                 st.session_state.mostrar_registro = False
                 st.rerun()
+            
 else:
     etiqueta_rol = "🛡️ COORDINACIÓN UCI" if st.session_state.usuario_rol == "COORDINADOR" else "🩺 ASISTENCIAL UCI"
     st.markdown(f"👤 **Sesión:** {st.session_state.usuario_nombre} (`{st.session_state.usuario_id}`) | **{etiqueta_rol}** | 🕒 **Turno:** {st.session_state.turno}")
