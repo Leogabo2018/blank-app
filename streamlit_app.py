@@ -194,7 +194,7 @@ if st.session_state.usuario_rol == "COORDINADOR":
 
 tabs = st.tabs(nombres_tabs)
 tab_s, tab_b, tab_liq, tab_a, tab_r, tab_hist = tabs[:6]
-    if paciente:
+if paciente:
         with tab_s:
             st.markdown("#### 📌 Datos de la Situación")
             st.text_input("Cama Asignada", value=paciente['cama'], disabled=True)
