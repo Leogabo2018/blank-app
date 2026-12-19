@@ -86,19 +86,19 @@ if not st.session_state.autenticado:
             t_sel = st.selectbox("Turno a Laborar", ["Mañana (07:00 - 13:00)", "Tarde (13:00 - 19:00)", "Noche (19:00 - 07:00)"])
             
                 if st.button("INGRESAR A LA APLICACIÓN ➡️", use_container_width=True):
-                if u_input.strip() and p_input.strip():
-                    datos_usuario = db.validar_login(u_input.strip(), p_input.strip())
-                    if datos_usuario:
-                        st.session_state.autenticado = True
-                        st.session_state.usuario_id = datos_usuario["identificacion"]
-                        st.session_state.usuario_nombre = datos_usuario["nombre"]
-                        st.session_state.usuario_rol = datos_usuario["rol"]
-                        st.session_state.turno = t_sel
-                        st.rerun()
+                    if u_input.strip() and p_input.strip():
+                        datos_usuario = db.validar_login(u_input.strip(), p_input.strip())
+                        if datos_usuario:
+                            st.session_state.autenticado = True
+                            st.session_state.usuario_id = datos_usuario["identificacion"]
+                            st.session_state.usuario_nombre = datos_usuario["nombre"]
+                            st.session_state.usuario_rol = datos_usuario["rol"]
+                            st.session_state.turno = t_sel
+                            st.rerun()
+                        else:
+                            st.error("❌ Identificación o contraseña incorrectos.")
                     else:
-                        st.error("❌ Identificación o contraseña incorrectos.")
-                else:
-                    st.error("⚠️ Ingresa usuario y contraseña.")
+                        st.error("⚠️ Ingresa usuario y contraseña.")
                     
                 if st.button("¿No tienes usuario? Regístrate aquí 👤", use_container_width=True):
                 st.session_state.mostrar_registro = True
