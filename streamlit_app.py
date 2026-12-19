@@ -355,7 +355,7 @@ if paciente:
                 with tab_s:
                     st.warning("⚠️ Digita una cédula válida arriba (ej: 10234567, 79456123 o UCI-101) para cargar los datos del paciente.")
 
-    with tab_hist:
+            with tab_hist:
         st.markdown("#### 🗂️ Historial y Consulta de Entregas de Turno")
         registros_db = db.obtener_historial_entregas()
 
