@@ -356,59 +356,59 @@ if paciente:
                     st.warning("⚠️ Digita una cédula válida arriba (ej: 10234567, 79456123 o UCI-101) para cargar los datos del paciente.")
 
             with tab_hist:
-        st.markdown("#### 🗂️ Historial y Consulta de Entregas de Turno")
-        registros_db = db.obtener_historial_entregas()
-
-        if registros_db:
-            df_historial = pd.DataFrame(registros_db)
-            df_vista = df_historial[[
-                "fecha", "hora", "turno", "cama", "cedula", "paciente",
-                "aislamiento", "alerta_news", "signos", "infusiones",
-                "recomendaciones", "entrega", "recibe"
-            ]].rename(columns={
-                "fecha": "Fecha", "hora": "Hora", "turno": "Turno", "cama": "Cama",
-                "cedula": "Cédula", "paciente": "Paciente", "aislamiento": "Aislamiento",
-                "alerta_news": "Estado NEWS2", "signos": "Signos", "infusiones": "Infusiones Activas",
-                "recomendaciones": "Recomendaciones", "entrega": "Entrega", "recibe": "Recibe"
-            })
-
-            col_f1, col_f2, col_f3 = st.columns(3)
-            with col_f1:
-                filtro_cedula = st.text_input("Filtrar por Cédula o Cama:", placeholder="Ej: 10234567 o UCI-101").strip()
-            with col_f2:
-                filtro_fecha = st.text_input("Filtrar por Fecha (AAAA-MM-DD):", placeholder="Ej: 2026-12-19").strip()
-            with col_f3:
-                opciones_turno = ["Todos", "Mañana (07:00 - 13:00)", "Tarde (13:00 - 19:00)", "Noche (19:00 - 07:00)"]
-                filtro_turno = st.selectbox("Filtrar por Turno:", opciones_turno)
-
-            if filtro_cedula:
-                df_vista = df_vista[
-                    df_vista["Cédula"].str.contains(filtro_cedula, case=False, na=False) |
-                    df_vista["Cama"].str.contains(filtro_cedula, case=False, na=False)
-                ]
-            if filtro_fecha:
-                df_vista = df_vista[df_vista["Fecha"].str.contains(filtro_fecha, case=False, na=False)]
-            if filtro_turno != "Todos":
-                df_vista = df_vista[df_vista["Turno"] == filtro_turno]
-
-            st.markdown(f"**Registros encontrados:** {len(df_vista)}")
-
-            if not df_vista.empty:
-                st.dataframe(df_vista, use_container_width=True, hide_index=True)
-                csv_data = df_vista.to_csv(index=False).encode('utf-8-sig')
-                st.download_button(
-                    label="📥 Descargar Reporte de Turnos (Excel / CSV)",
-                    data=csv_data,
-                    file_name=f"historial_entregas_sbar_{datetime.now().strftime('%Y%m%d')}.csv",
-                    mime="text/csv",
-                    use_container_width=True
-                )
+            st.markdown("#### 🗂️ Historial y Consulta de Entregas de Turno")
+            registros_db = db.obtener_historial_entregas()
+    
+            if registros_db:
+                df_historial = pd.DataFrame(registros_db)
+                df_vista = df_historial[[
+                    "fecha", "hora", "turno", "cama", "cedula", "paciente",
+                    "aislamiento", "alerta_news", "signos", "infusiones",
+                    "recomendaciones", "entrega", "recibe"
+                ]].rename(columns={
+                    "fecha": "Fecha", "hora": "Hora", "turno": "Turno", "cama": "Cama",
+                    "cedula": "Cédula", "paciente": "Paciente", "aislamiento": "Aislamiento",
+                    "alerta_news": "Estado NEWS2", "signos": "Signos", "infusiones": "Infusiones Activas",
+                    "recomendaciones": "Recomendaciones", "entrega": "Entrega", "recibe": "Recibe"
+                })
+    
+                col_f1, col_f2, col_f3 = st.columns(3)
+                with col_f1:
+                    filtro_cedula = st.text_input("Filtrar por Cédula o Cama:", placeholder="Ej: 10234567 o UCI-101").strip()
+                with col_f2:
+                    filtro_fecha = st.text_input("Filtrar por Fecha (AAAA-MM-DD):", placeholder="Ej: 2026-12-19").strip()
+                with col_f3:
+                    opciones_turno = ["Todos", "Mañana (07:00 - 13:00)", "Tarde (13:00 - 19:00)", "Noche (19:00 - 07:00)"]
+                    filtro_turno = st.selectbox("Filtrar por Turno:", opciones_turno)
+    
+                if filtro_cedula:
+                    df_vista = df_vista[
+                        df_vista["Cédula"].str.contains(filtro_cedula, case=False, na=False) |
+                        df_vista["Cama"].str.contains(filtro_cedula, case=False, na=False)
+                    ]
+                if filtro_fecha:
+                    df_vista = df_vista[df_vista["Fecha"].str.contains(filtro_fecha, case=False, na=False)]
+                if filtro_turno != "Todos":
+                    df_vista = df_vista[df_vista["Turno"] == filtro_turno]
+    
+                st.markdown(f"**Registros encontrados:** {len(df_vista)}")
+    
+                if not df_vista.empty:
+                    st.dataframe(df_vista, use_container_width=True, hide_index=True)
+                    csv_data = df_vista.to_csv(index=False).encode('utf-8-sig')
+                    st.download_button(
+                        label="📥 Descargar Reporte de Turnos (Excel / CSV)",
+                        data=csv_data,
+                        file_name=f"historial_entregas_sbar_{datetime.now().strftime('%Y%m%d')}.csv",
+                        mime="text/csv",
+                        use_container_width=True
+                    )
+                else:
+                    st.info("No se encontraron entregas de turno con los filtros seleccionados.")
             else:
-                st.info("No se encontraron entregas de turno con los filtros seleccionados.")
-        else:
-            st.info("Aún no hay entregas de turno registradas en la base de datos.")
-
-    if st.session_state.usuario_rol == "COORDINADOR":
+                st.info("Aún no hay entregas de turno registradas en la base de datos.")
+    
+        if st.session_state.usuario_rol == "COORDINADOR":
         with tabs[6]:
             st.markdown("### 🛡️ Panel Gerencial y Auditoría de Coordinación UCI")
             st.caption("Vista exclusiva para Jefatura de Enfermería: seguimiento clínico en tiempo real y trazabilidad de relevos.")
