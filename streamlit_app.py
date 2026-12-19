@@ -100,33 +100,34 @@ if not st.session_state.autenticado:
                         else:
                         st.error("⚠️ Ingresa usuario y contraseña.")
                     
-        if st.button("¿No tienes usuario? Regístrate aquí 👤", use_container_width=True):
+                    if st.button("¿No tienes usuario? Regístrate aquí 👤", use_container_width=True):
                 st.session_state.mostrar_registro = True
                 st.rerun()
-        else:
-                st.markdown("<h4 style='text-align: center; color: #003366;'>📝 Registro de Nuevo Personal</h4>", unsafe_allow_html=True)
-                nuevo_nombre = st.text_input("Nombre Completo y Título", placeholder="Ej: Enf. Ana María Pérez")
-                nuevo_id = st.text_input("Número de Identificación (Será tu usuario)", placeholder="Digita tu cédula")
-                nuevo_rol = st.selectbox("Perfil en el Servicio", ["ASISTENCIAL", "COORDINADOR"])
-                nueva_pass = st.text_input("Crea tu contraseña (Mínimo 6 caracteres)", type="password", placeholder="******")
-    
-                if st.button("Confirmar y Guardar 💾", use_container_width=True):
-                    if len(nueva_pass) >= 6 and nuevo_id.strip() and nuevo_nombre.strip():
-                        cargo_txt = "Coordinador(a) UCI" if nuevo_rol == "COORDINADOR" else "Enfermería UCI"
-                        creado = db.registrar_usuario(nuevo_id.strip(), nueva_pass.strip(), nuevo_nombre.strip(), cargo_txt, nuevo_rol)
-                        if creado:
-                            st.success("¡Usuario registrado con éxito! Ya puedes iniciar sesión.")
-                            time.sleep(1)
-                            st.session_state.mostrar_registro = False
-                            st.rerun()
-                        else:
-                            st.error("⚠️ Ese número de identificación ya está registrado.")
+
+        if st.session_state.mostrar_registro:
+            st.markdown("<h4 style='text-align: center; color: #003366;'>📝 Registro de Nuevo Personal</h4>", unsafe_allow_html=True)
+            nuevo_nombre = st.text_input("Nombre Completo y Título", placeholder="Ej: Enf. Ana María Pérez")
+            nuevo_id = st.text_input("Número de Identificación (Será tu usuario)", placeholder="Digita tu cédula")
+            nuevo_rol = st.selectbox("Perfil en el Servicio", ["ASISTENCIAL", "COORDINADOR"])
+            nueva_pass = st.text_input("Crea tu contraseña (Mínimo 6 caracteres)", type="password", placeholder="******")
+
+            if st.button("Confirmar y Guardar 💾", use_container_width=True):
+                if len(nueva_pass) >= 6 and nuevo_id.strip() and nuevo_nombre.strip():
+                    cargo_txt = "Coordinador(a) UCI" if nuevo_rol == "COORDINADOR" else "Enfermería UCI"
+                    creado = db.registrar_usuario(nuevo_id.strip(), nueva_pass.strip(), nuevo_nombre.strip(), cargo_txt, nuevo_rol)
+                    if creado:
+                        st.success("¡Usuario registrado con éxito! Ya puedes iniciar sesión.")
+                        time.sleep(1)
+                        st.session_state.mostrar_registro = False
+                        st.rerun()
                     else:
-                        st.error("⚠️ Completa todos los campos y asegúrate de que la contraseña tenga mínimo 6 caracteres.")
-    
-                    if st.button("⬅️ Volver al Inicio de Sesión", use_container_width=True):
-                    st.session_state.mostrar_registro = False
-                    st.rerun()
+                        st.error("⚠️ Ese número de identificación ya está registrado.")
+                else:
+                    st.error("⚠️ Completa todos los campos y asegúrate de que la contraseña tenga mínimo 6 caracteres.")
+
+            if st.button("⬅️ Volver al Inicio de Sesión", use_container_width=True):
+                st.session_state.mostrar_registro = False
+                st.rerun()
 else:
     etiqueta_rol = "🛡️ COORDINACIÓN UCI" if st.session_state.usuario_rol == "COORDINADOR" else "🩺 ASISTENCIAL UCI"
     st.markdown(f"👤 **Sesión:** {st.session_state.usuario_nombre} (`{st.session_state.usuario_id}`) | **{etiqueta_rol}** | 🕒 **Turno:** {st.session_state.turno}")
