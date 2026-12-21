@@ -445,7 +445,7 @@ else:
                         mime="text/csv",
                         use_container_width=True
                     )
-                else:
+            else:
                     st.info("No se encontraron entregas de turno con los filtros seleccionados.")
             else:
                 st.info("Aún no hay entregas de turno registradas en la base de datos.")
