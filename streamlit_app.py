@@ -417,9 +417,9 @@ else:
         col_f1, col_f2, col_f3 = st.columns(3)
             with col_f1:
                     filtro_cedula = st.text_input("Filtrar por Cédula o Cama:", placeholder="Ej: 10234567 o UCI-101").strip()
-                with col_f2:
+            with col_f2:
                     filtro_fecha = st.text_input("Filtrar por Fecha (AAAA-MM-DD):", placeholder="Ej: 2026-12-19").strip()
-                with col_f3:
+            with col_f3:
                     opciones_turno = ["Todos", "Mañana (07:00 - 13:00)", "Tarde (13:00 - 19:00)", "Noche (19:00 - 07:00)"]
                     filtro_turno = st.selectbox("Filtrar por Turno:", opciones_turno)
     
