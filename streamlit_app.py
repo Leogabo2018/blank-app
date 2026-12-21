@@ -428,7 +428,7 @@ else:
                         df_vista["Cédula"].str.contains(filtro_cedula, case=False, na=False) |
                         df_vista["Cama"].str.contains(filtro_cedula, case=False, na=False)
                     ]
-                if filtro_fecha:
+            if filtro_fecha:
                     df_vista = df_vista[df_vista["Fecha"].str.contains(filtro_fecha, case=False, na=False)]
                 if filtro_turno != "Todos":
                     df_vista = df_vista[df_vista["Turno"] == filtro_turno]
