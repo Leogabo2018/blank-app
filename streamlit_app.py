@@ -423,7 +423,7 @@ else:
                     opciones_turno = ["Todos", "Mañana (07:00 - 13:00)", "Tarde (13:00 - 19:00)", "Noche (19:00 - 07:00)"]
                     filtro_turno = st.selectbox("Filtrar por Turno:", opciones_turno)
     
-                if filtro_cedula:
+            if filtro_cedula:
                     df_vista = df_vista[
                         df_vista["Cédula"].str.contains(filtro_cedula, case=False, na=False) |
                         df_vista["Cama"].str.contains(filtro_cedula, case=False, na=False)
