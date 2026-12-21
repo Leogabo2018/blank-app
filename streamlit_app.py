@@ -433,7 +433,7 @@ else:
             if filtro_turno != "Todos":
                     df_vista = df_vista[df_vista["Turno"] == filtro_turno]
     
-                st.markdown(f"**Registros encontrados:** {len(df_vista)}")
+            st.markdown(f"**Registros encontrados:** {len(df_vista)}")
     
             if not df_vista.empty:
                     st.dataframe(df_vista, use_container_width=True, hide_index=True)
