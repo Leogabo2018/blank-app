@@ -409,54 +409,54 @@ if paciente:
                 st.info("Aún no hay entregas de turno registradas en la base de datos.")
     
             if st.session_state.usuario_rol == "COORDINADOR":
-        with tabs[6]:
-            st.markdown("### 🛡️ Panel Gerencial y Auditoría de Coordinación UCI")
-            st.caption("Vista exclusiva para Jefatura de Enfermería: seguimiento clínico en tiempo real y trazabilidad de relevos.")
-
-            registros_coord = db.obtener_historial_entregas()
-
-            if registros_coord:
-                df_c = pd.DataFrame(registros_coord)
-
-                k1, k2, k3, k4 = st.columns(4)
-                with k1:
-                    st.metric("Total Entregas", len(df_c))
-                with k2:
-                    criticos = len(df_c[df_c["alerta_news"].str.contains("Crítica", na=False)])
-                    st.metric("Alertas Críticas NEWS2", criticos)
-                with k3:
-                    aislados = len(df_c[df_c["aislamiento"] != "Ninguno"])
-                    st.metric("Con Aislamiento", aislados)
-                with k4:
-                    sin_firma = len(df_c[df_c["recibe"] == "Pendiente firma"])
-                    st.metric("Pendientes Firma", sin_firma)
-
-                st.markdown("#### 👩‍⚕️ Auditoría de Cumplimiento del Personal")
-                filtro_prof = st.text_input("Buscar por profesional que entrega:", placeholder="Ej: Leonardo").strip()
-
-                df_auditoria = df_c[[
-                    "fecha", "hora", "turno", "cama", "paciente", "alerta_news",
-                    "aislamiento", "dispositivos", "escalas_riesgo", "entrega", "recibe"
-                ]].rename(columns={
-                    "fecha": "Fecha", "hora": "Hora Exacta", "turno": "Turno",
-                    "cama": "Cama", "paciente": "Paciente", "alerta_news": "Alerta NEWS2",
-                    "aislamiento": "Aislamiento", "dispositivos": "Dispositivos",
-                    "escalas_riesgo": "Riesgo Piel/Caídas", "entrega": "Entregó Turno", "recibe": "Recibió Turno"
-                })
-
-                if filtro_prof:
-                    df_auditoria = df_auditoria[df_auditoria["Entregó Turno"].str.contains(filtro_prof, case=False, na=False)]
-
-                st.dataframe(df_auditoria, use_container_width=True, hide_index=True)
-
-                csv_coord = df_auditoria.to_csv(index=False).encode('utf-8-sig')
-                st.download_button(
-                    label="📊 Exportar Auditoría de Coordinación (Excel / CSV)",
-                    data=csv_coord,
-                    file_name=f"auditoria_coordinacion_uci_{datetime.now().strftime('%Y%m%d')}.csv",
-                    mime="text/csv",
-                    use_container_width=True
-                )
-            else:
-                st.info("Realiza una entrega de prueba con el perfil Asistencial para visualizar las métricas aquí.")
-            
+            with tabs[6]:
+                st.markdown("### 🛡️ Panel Gerencial y Auditoría de Coordinación UCI")
+                st.caption("Vista exclusiva para Jefatura de Enfermería: seguimiento clínico en tiempo real y trazabilidad de relevos.")
+    
+                registros_coord = db.obtener_historial_entregas()
+    
+                if registros_coord:
+                    df_c = pd.DataFrame(registros_coord)
+    
+                    k1, k2, k3, k4 = st.columns(4)
+                    with k1:
+                        st.metric("Total Entregas", len(df_c))
+                    with k2:
+                        criticos = len(df_c[df_c["alerta_news"].str.contains("Crítica", na=False)])
+                        st.metric("Alertas Críticas NEWS2", criticos)
+                    with k3:
+                        aislados = len(df_c[df_c["aislamiento"] != "Ninguno"])
+                        st.metric("Con Aislamiento", aislados)
+                    with k4:
+                        sin_firma = len(df_c[df_c["recibe"] == "Pendiente firma"])
+                        st.metric("Pendientes Firma", sin_firma)
+    
+                    st.markdown("#### 👩‍⚕️ Auditoría de Cumplimiento del Personal")
+                    filtro_prof = st.text_input("Buscar por profesional que entrega:", placeholder="Ej: Leonardo").strip()
+    
+                    df_auditoria = df_c[[
+                        "fecha", "hora", "turno", "cama", "paciente", "alerta_news",
+                        "aislamiento", "dispositivos", "escalas_riesgo", "entrega", "recibe"
+                    ]].rename(columns={
+                        "fecha": "Fecha", "hora": "Hora Exacta", "turno": "Turno",
+                        "cama": "Cama", "paciente": "Paciente", "alerta_news": "Alerta NEWS2",
+                        "aislamiento": "Aislamiento", "dispositivos": "Dispositivos",
+                        "escalas_riesgo": "Riesgo Piel/Caídas", "entrega": "Entregó Turno", "recibe": "Recibió Turno"
+                    })
+    
+                    if filtro_prof:
+                        df_auditoria = df_auditoria[df_auditoria["Entregó Turno"].str.contains(filtro_prof, case=False, na=False)]
+    
+                    st.dataframe(df_auditoria, use_container_width=True, hide_index=True)
+    
+                    csv_coord = df_auditoria.to_csv(index=False).encode('utf-8-sig')
+                    st.download_button(
+                        label="📊 Exportar Auditoría de Coordinación (Excel / CSV)",
+                        data=csv_coord,
+                        file_name=f"auditoria_coordinacion_uci_{datetime.now().strftime('%Y%m%d')}.csv",
+                        mime="text/csv",
+                        use_container_width=True
+                    )
+                else:
+                    st.info("Realiza una entrega de prueba con el perfil Asistencial para visualizar las métricas aquí.")
+                
