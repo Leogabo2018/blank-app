@@ -181,7 +181,7 @@ else:
             else:
                 st.markdown(f'<div style="background-color: {bg_aisla}; color: {txt_aisla}; padding: 10px; border-radius: 8px; border-left: 6px solid {borde_aisla}; margin-bottom: 12px;"><span style="font-size: 14px; font-weight: bold;">{icono_aisla} SIN AISLAMIENTO</span><br><span style="font-size: 13px;">Precauciones estándar</span></div>', unsafe_allow_html=True)
 
-      nombres_tabs = [
+    nombres_tabs = [
         "📋 S - SITUACIÓN",
         "🧬 B - ANTECEDENTES",
         "💧 LÍQUIDOS UCI",
