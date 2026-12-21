@@ -476,15 +476,21 @@ else:
                     st.markdown("#### 👩‍⚕️ Auditoría de Cumplimiento del Personal")
                     filtro_prof = st.text_input("Buscar por profesional que entrega:", placeholder="Ej: Leonardo").strip()
     
-                    df_auditoria = df_c[[
-                        "fecha", "hora", "turno", "cama", "paciente", "alerta_news",
-                        "aislamiento", "dispositivos", "escalas_riesgo", "entrega", "recibe"
-                    ]].rename(columns={
-                        "fecha": "Fecha", "hora": "Hora Exacta", "turno": "Turno",
-                        "cama": "Cama", "paciente": "Paciente", "alerta_news": "Alerta NEWS2",
-                        "aislamiento": "Aislamiento", "dispositivos": "Dispositivos",
-                        "escalas_riesgo": "Riesgo Piel/Caídas", "entrega": "Entregó Turno", "recibe": "Recibió Turno"
-                    })
+                df_c.columns = [c.lower() for c in df_c.columns]
+                cols_coord = [
+                    "fecha", "hora", "turno", "cama", "paciente", "alerta_news",
+                    "aislamiento", "dispositivos", "escalas_riesgo", "entrega", "recibe"
+                ]
+                for col in cols_coord:
+                    if col not in df_c.columns:
+                        df_c[col] = "N/A"
+
+                df_auditoria = df_c[cols_coord].rename(columns={
+                    "fecha": "Fecha", "hora": "Hora Exacta", "turno": "Turno",
+                    "cama": "Cama", "paciente": "Paciente", "alerta_news": "Alerta NEWS2",
+                    "aislamiento": "Aislamiento", "dispositivos": "Dispositivos",
+                    "escalas_riesgo": "Riesgo Piel/Caídas", "entrega": "Entregó Turno", "recibe": "Recibió Turno"
+                })
     
                     if filtro_prof:
                         df_auditoria = df_auditoria[df_auditoria["Entregó Turno"].str.contains(filtro_prof, case=False, na=False)]
