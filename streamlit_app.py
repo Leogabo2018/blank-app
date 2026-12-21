@@ -492,7 +492,7 @@ else:
                     "escalas_riesgo": "Riesgo Piel/Caídas", "entrega": "Entregó Turno", "recibe": "Recibió Turno"
                 })
     
-                    if filtro_prof:
+                if filtro_prof:
                         df_auditoria = df_auditoria[df_auditoria["Entregó Turno"].str.contains(filtro_prof, case=False, na=False)]
     
                     st.dataframe(df_auditoria, use_container_width=True, hide_index=True)
