@@ -167,3 +167,22 @@ def obtener_historial_entregas():
     rows = c.fetchall()
     conn.close()
     return [dict(r) for r in rows]
+    
+def registrar_paciente(cama, identificacion, nombre, num_atencion, edad, diagnostico, alergia_si_no, alergia_detalle, aislamiento, medico):
+    try:
+        conn = get_connection()
+        c = conn.cursor()
+        c.execute("""
+            INSERT INTO pacientes (
+                cama, identificacion, nombre_paciente, num_atencion, edad, diagnostico,
+                alergia_si_no, alergia_detalle, aislamiento, medico_tratante
+            ) VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?)
+        """, (
+            cama.upper(), identificacion, nombre, num_atencion.upper(),
+            edad, diagnostico, alergia_si_no, alergia_detalle, aislamiento, medico
+        ))
+        conn.commit()
+        conn.close()
+        return True
+    except sqlite3.IntegrityError:
+        return False
