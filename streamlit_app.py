@@ -393,7 +393,7 @@ else:
                 st.markdown("#### 🗂️ Historial y Consulta de Entregas de Turno")
             registros_db = db.obtener_historial_entregas()
     
-                if registros_db:
+        if registros_db:
             df_historial = pd.DataFrame(registros_db)
             df_historial.columns = [c.lower() for c in df_historial.columns]
 
