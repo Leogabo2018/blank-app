@@ -408,7 +408,7 @@ if paciente:
             else:
                 st.info("Aún no hay entregas de turno registradas en la base de datos.")
     
-            if st.session_state.usuario_rol == "COORDINADOR":
+        if st.session_state.usuario_rol == "COORDINADOR":
             with tabs[6]:
                 st.markdown("### 🛡️ Panel Gerencial y Auditoría de Coordinación UCI")
                 st.caption("Vista exclusiva para Jefatura de Enfermería: seguimiento clínico en tiempo real y trazabilidad de relevos.")
