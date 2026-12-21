@@ -414,7 +414,7 @@ else:
             })
 
     
-                col_f1, col_f2, col_f3 = st.columns(3)
+            col_f1, col_f2, col_f3 = st.columns(3)
                 with col_f1:
                     filtro_cedula = st.text_input("Filtrar por Cédula o Cama:", placeholder="Ej: 10234567 o UCI-101").strip()
                 with col_f2:
