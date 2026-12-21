@@ -497,7 +497,7 @@ else:
     
                 st.dataframe(df_auditoria, use_container_width=True, hide_index=True)
     
-                    csv_coord = df_auditoria.to_csv(index=False).encode('utf-8-sig')
+                csv_coord = df_auditoria.to_csv(index=False).encode('utf-8-sig')
                     st.download_button(
                         label="📊 Exportar Auditoría de Coordinación (Excel / CSV)",
                         data=csv_coord,
