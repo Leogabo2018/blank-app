@@ -495,7 +495,7 @@ else:
                 if filtro_prof:
                         df_auditoria = df_auditoria[df_auditoria["Entregó Turno"].str.contains(filtro_prof, case=False, na=False)]
     
-                    st.dataframe(df_auditoria, use_container_width=True, hide_index=True)
+                st.dataframe(df_auditoria, use_container_width=True, hide_index=True)
     
                     csv_coord = df_auditoria.to_csv(index=False).encode('utf-8-sig')
                     st.download_button(
