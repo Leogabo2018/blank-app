@@ -142,6 +142,39 @@ else:
     st.markdown("### 🔍 Búsqueda del Paciente")
     criterio = st.text_input("Digita la Identificación o N° de Atención del Paciente:", value="10234567", placeholder="Ej: 10234567").strip()
     
+    with st.expander("➕ Registrar Nuevo Ingreso en UCI (Modo Demo / Contingencia)"):
+        col_np1, col_np2, col_np3 = st.columns(3)
+        with col_np1:
+            np_cama = st.text_input("Cama Asignada *", placeholder="Ej: UCI-104")
+            np_id = st.text_input("Identificación / Cédula *", placeholder="Ej: 80123456")
+        with col_np2:
+            np_nombre = st.text_input("Nombre Completo del Paciente *", placeholder="Ej: Pedro Gómez (Ficticio)")
+            np_atencion = st.text_input("N° de Atención *", placeholder="Ej: AT-9984")
+        with col_np3:
+            np_edad = st.number_input("Edad *", min_value=1, max_value=120, value=55)
+            np_aisla = st.selectbox("Aislamiento Inicial", ["Ninguno", "Gotas", "Protector", "Respiratorio", "Contacto", "Aerosol"])
+
+        col_np4, col_np5 = st.columns(2)
+        with col_np4:
+            np_alergia = st.radio("¿Alergias conocidas?", ["No", "Si"], horizontal=True)
+            np_alergia_det = st.text_input("Detalle de Alergia (si aplica)", placeholder="Ej: AINES")
+        with col_np5:
+            np_medico = st.text_input("Médico Tratante", value="Dr. Alejandro Gómez")
+            np_diag = st.text_input("Diagnóstico de Ingreso *", placeholder="Ej: Postoperatorio revascularización miocárdica")
+
+        if st.button("💾 Guardar Nuevo Ingreso", use_container_width=True):
+            if np_cama.strip() and np_id.strip() and np_nombre.strip() and np_atencion.strip() and np_diag.strip():
+                guardado = db.registrar_paciente(
+                    np_cama.strip(), np_id.strip(), np_nombre.strip(), np_atencion.strip(),
+                    np_edad, np_diag.strip(), np_alergia, np_alergia_det.strip(), np_aisla, np_medico.strip()
+                )
+                if guardado:
+                    st.success(f"✅ Paciente {np_nombre} registrado en {np_cama.upper()}. Búscalo arriba por su cédula o cama.")
+                else:
+                    st.error("⚠️ Ya existe un paciente con esa identificación.")
+            else:
+                st.error("⚠️ Completa todos los campos obligatorios (*).")
+
     paciente = db.buscar_paciente(criterio) if criterio else None
     
     if paciente:
