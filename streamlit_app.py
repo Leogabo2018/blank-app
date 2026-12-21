@@ -393,18 +393,26 @@ else:
                 st.markdown("#### 🗂️ Historial y Consulta de Entregas de Turno")
             registros_db = db.obtener_historial_entregas()
     
-            if registros_db:
-                df_historial = pd.DataFrame(registros_db)
-                df_vista = df_historial[[
-                    "fecha", "hora", "turno", "cama", "cedula", "paciente",
-                    "aislamiento", "alerta_news", "signos", "infusiones",
-                    "recomendaciones", "entrega", "recibe"
-                ]].rename(columns={
-                    "fecha": "Fecha", "hora": "Hora", "turno": "Turno", "cama": "Cama",
-                    "cedula": "Cédula", "paciente": "Paciente", "aislamiento": "Aislamiento",
-                    "alerta_news": "Estado NEWS2", "signos": "Signos", "infusiones": "Infusiones Activas",
-                    "recomendaciones": "Recomendaciones", "entrega": "Entrega", "recibe": "Recibe"
-                })
+                if registros_db:
+            df_historial = pd.DataFrame(registros_db)
+            df_historial.columns = [c.lower() for c in df_historial.columns]
+
+            columnas_requeridas = [
+                "fecha", "hora", "turno", "cama", "cedula", "paciente",
+                "aislamiento", "alerta_news", "signos", "infusiones",
+                "recomendaciones", "entrega", "recibe"
+            ]
+            for col in columnas_requeridas:
+                if col not in df_historial.columns:
+                    df_historial[col] = "N/A"
+
+            df_vista = df_historial[columnas_requeridas].rename(columns={
+                "fecha": "Fecha", "hora": "Hora", "turno": "Turno", "cama": "Cama",
+                "cedula": "Cédula", "paciente": "Paciente", "aislamiento": "Aislamiento",
+                "alerta_news": "Estado NEWS2", "signos": "Signos", "infusiones": "Infusiones Activas",
+                "recomendaciones": "Recomendaciones", "entrega": "Entrega", "recibe": "Recibe"
+            })
+
     
                 col_f1, col_f2, col_f3 = st.columns(3)
                 with col_f1:
