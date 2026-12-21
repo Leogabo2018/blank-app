@@ -505,6 +505,6 @@ else:
                         mime="text/csv",
                         use_container_width=True
                     )
-            else:
+        else:
                     st.info("Realiza una entrega de prueba con el perfil Asistencial para visualizar las métricas aquí.")
                 
