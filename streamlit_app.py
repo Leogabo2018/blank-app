@@ -430,12 +430,12 @@ else:
                     ]
             if filtro_fecha:
                     df_vista = df_vista[df_vista["Fecha"].str.contains(filtro_fecha, case=False, na=False)]
-                if filtro_turno != "Todos":
+            if filtro_turno != "Todos":
                     df_vista = df_vista[df_vista["Turno"] == filtro_turno]
     
                 st.markdown(f"**Registros encontrados:** {len(df_vista)}")
     
-                if not df_vista.empty:
+            if not df_vista.empty:
                     st.dataframe(df_vista, use_container_width=True, hide_index=True)
                     csv_data = df_vista.to_csv(index=False).encode('utf-8-sig')
                     st.download_button(
